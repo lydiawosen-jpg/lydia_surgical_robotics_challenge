@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Test tool: moves the ring along the wire by itself, so the haptic feedback can be
+felt and checked without anyone performing the task.
+
+Run ring_wire_task.py first (with --no-grasp-check, since no PSM holds the ring),
+then this script. It resets the AMBF bodies, then slides the ring from where it
+sits toward the end of the wire (t = 0.05) with its axis along the wire.
+
+Options:
+  --perturb         add a short sideways push and a short tilt partway along the wire
+  --mtm-perturb     while the clutch is held, MTML motion moves the ring
+  --pedal-traverse  move the ring with the camera +/- pedals instead of automatically
+"""
 import rclpy
 from rclpy.node import Node
 from ambf_msgs.msg import RigidBodyCmd, RigidBodyState
@@ -11,14 +24,11 @@ from argparse import ArgumentParser
 from std_msgs.msg import Empty
 from sensor_msgs.msg import Joy
 from geometry_msgs.msg import PoseStamped
-# import the centerline tools from mentor's repo
-sys.path.append(os.path.join(os.path.dirname(__file__), 'mesh_to_bezier_curve'))
-from find_mesh_centerline import extract_bspline_from_obj, basis_values
-sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..'))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(HERE)
+sys.path.append(os.path.join(HERE, '..', '..'))
 from surgical_robotics_challenge.utils.utilities import frame_to_pose, pose_to_frame
-
-# Scene geometry (ADF meshes, positions) is scaled by this factor relative to real metres.
-SCENE_SCALE = 10.0
+from wire_haptics_core import WireCurve, SCENE_SCALE, MTM_BASE_TILT_RAD
 
 
 class RingMoverNode(Node):
@@ -41,13 +51,9 @@ class RingMoverNode(Node):
         self.mtm_pose_at_clutch = None
         self.camera_pose = None
 
-        # Load centerline from wire mesh OBJ
-        mesh_path = os.path.join(os.path.dirname(__file__), 'mesh_to_bezier_curve', 'mesh', 'wire_visual.OBJ')
-        self.control_points, self.knots, self.degree = extract_bspline_from_obj(
-            mesh_path, num_slices=100
-        )
-        self.control_points = np.asarray(self.control_points, dtype=float)
-        self.get_logger().info(f"Loaded centerline with {len(self.control_points)} control points")
+        # Wire centerline from the wire mesh (shared with ring_wire_task.py)
+        self.wire = WireCurve()
+        self.get_logger().info(f"Loaded centerline with {len(self.wire.control_points)} control points")
 
         # Publisher to command ring pose
         self.ring_cmd_pub = self.create_publisher(
@@ -116,52 +122,11 @@ class RingMoverNode(Node):
     def ring_callback(self, msg):
         self.current_ring_pose = msg
 
-    def evaluate_bspline(self, t):
-        """Get point on B-spline centerline at parameter t (0 to 1)"""
-        weights = basis_values(t, self.degree, self.knots, len(self.control_points))
-        return np.array([
-            sum(w * cp[axis] for w, cp in zip(weights, self.control_points))
-            for axis in range(3)
-        ])
-
-    def get_tangent(self, t, epsilon=0.001):
-        """Numerical tangent at parameter t — points in direction of increasing t"""
-        t_clamped = min(max(t, epsilon), 1.0 - epsilon)
-        p_forward = self.evaluate_bspline(t_clamped + epsilon)
-        p_backward = self.evaluate_bspline(t_clamped - epsilon)
-        tangent = p_forward - p_backward
-        return tangent / np.linalg.norm(tangent)
-
     def find_closest_t(self, world_pos):
-        """Find t value on B-spline closest to a given world position"""
-        # convert world position to wire local frame
-        world_kdl = PyKDL.Vector(world_pos[0], world_pos[1], world_pos[2])
-        local_kdl = self.T_wire_world.Inverse() * world_kdl
-        local_pos = np.array([local_kdl.x(), local_kdl.y(), local_kdl.z()])
-
-        # coarse search across 100 t values
-        best_t = 0.0
-        best_dist = float('inf')
-        for i in range(101):
-            t = i / 100.0
-            p = self.evaluate_bspline(t)
-            dist = np.linalg.norm(p - local_pos)
-            if dist < best_dist:
-                best_dist = dist
-                best_t = t
-
-        # fine search around best_t
-        search_range = 0.05
-        for i in range(100):
-            t = best_t - search_range + (2 * search_range * i / 100.0)
-            t = min(max(t, 0.0), 1.0)
-            p = self.evaluate_bspline(t)
-            dist = np.linalg.norm(p - local_pos)
-            if dist < best_dist:
-                best_dist = dist
-                best_t = t
-
-        return best_t, best_dist
+        """Closest t on the wire to a world position. Returns (t, distance)."""
+        local = self.T_wire_world.Inverse() * PyKDL.Vector(*world_pos)
+        t, distance, _ = self.wire.closest_point([local.x(), local.y(), local.z()])
+        return t, distance
 
     def command_ring_pose(self, position_local, orientation_local):
         """Send pose command to ring — converts from wire local frame to world frame"""
@@ -196,7 +161,7 @@ class RingMoverNode(Node):
             self.camera_pose is None):
             return np.zeros(3), PyKDL.Rotation.Identity()
 
-        mtm_base_to_camera = PyKDL.Rotation.RotX(-0.865)
+        mtm_base_to_camera = PyKDL.Rotation.RotX(-MTM_BASE_TILT_RAD)
         translation_mtm = self.mtm_pose.p - self.mtm_pose_at_clutch.p
         translation_camera = (self.MTM_TRANSLATION_SCALE *
                       (mtm_base_to_camera * translation_mtm))
@@ -233,7 +198,7 @@ class RingMoverNode(Node):
         print(f"\nWire origin in AMBF world: ({self.T_wire_world.p.x():.4f}, {self.T_wire_world.p.y():.4f}, {self.T_wire_world.p.z():.4f})")
 
         for t_val in [0.0, 0.25, 0.5, 0.75, 1.0]:
-            p_local = self.evaluate_bspline(t_val)
+            p_local = self.wire.point(t_val)
             p_kdl = PyKDL.Vector(p_local[0], p_local[1], p_local[2])
             p_world = self.T_wire_world * p_kdl
             print(f"t={t_val:.2f} local: ({p_local[0]:.4f}, {p_local[1]:.4f}, {p_local[2]:.4f}) | world: ({p_world.x():.4f}, {p_world.y():.4f}, {p_world.z():.4f})")
@@ -251,19 +216,16 @@ class RingMoverNode(Node):
         self.get_logger().info(f"Starting movement from t={start_t:.3f} toward t=0.05")
 
         # -------------------------------------------------------
-        # PERTURBATION PARAMETERS — tune these t ranges after
-        # watching terminal output to find flat section and peak-
-        # to-trough section for your specific wire
+        # PERTURBATION WINDOWS (in t; the ring moves from high t to low t).
+        # Tune these for a new wire by watching the printed t values.
         # -------------------------------------------------------
-        # translational perturbation — before first peak (flat section near left base)
-        trans_perturb_t_start = start_t       # start of flat section
-        trans_perturb_t_end   = 0.85          # end before peak begins
-        trans_perturb_amplitude = 0.005 * SCENE_SCALE  # 5mm sideways (real)
+        # sideways push on the first straight section, before the first peak
+        trans_perturb_t = (0.90, 0.93)
+        trans_perturb_amplitude = 0.005 * SCENE_SCALE  # 5 mm sideways (real)
 
-        # rotational perturbation — between first peak and first trough
-        rot_perturb_t_start = 0.75            # just after first peak
-        rot_perturb_t_end   = 0.55            # just before first trough
-        rot_perturb_amplitude = np.radians(20) # 20 degrees tilt
+        # tilt on the third straight section, after the first trough
+        rot_perturb_t = (0.55, 0.60)
+        rot_perturb_amplitude = np.radians(20)         # 20 degree tilt
         # -------------------------------------------------------
 
         rate_hz = 50
@@ -273,7 +235,7 @@ class RingMoverNode(Node):
         t = start_t
 
         # initialize parallel transport frame from starting tangent
-        initial_tangent = -self.get_tangent(t)
+        initial_tangent = -self.wire.tangent(t)
         initial_up = np.array([0.0, 0.0, 1.0])  # world z as up
         if abs(np.dot(initial_tangent, initial_up)) > 0.9:
             initial_up = np.array([1.0, 0.0, 0.0])
@@ -284,8 +246,8 @@ class RingMoverNode(Node):
         while rclpy.ok() and 0.05 <= t <= 1.0:
             rclpy.spin_once(self, timeout_sec=0.0)
             traversal_direction = self.get_traversal_direction()
-            centerline_pos = self.evaluate_bspline(t)
-            tangent = -self.get_tangent(t)
+            centerline_pos = self.wire.point(t)
+            tangent = -self.wire.tangent(t)
 
             # parallel transport — smoothly evolve frame from previous iteration
             x_axis = prev_x_axis - np.dot(prev_x_axis, tangent) * tangent
@@ -310,16 +272,18 @@ class RingMoverNode(Node):
 
                 # TRANSLATIONAL PERTURBATION — flat section before first peak
                 
-                if 0.90 < t <= 0.93:   # short window — tune these values
-                    phase = (0.93 - t) / (0.93 - 0.90)  # 0 to 1 over this window
+                t_lo, t_hi = trans_perturb_t
+                r_lo, r_hi = rot_perturb_t
+                if t_lo < t <= t_hi:
+                    phase = (t_hi - t) / (t_hi - t_lo)  # 0 to 1 over this window
                     perturb_pos = trans_perturb_amplitude * np.sin(2 * np.pi * 1.0 * phase) * x_axis
-                    # 2.0 * phase means 2 full sine cycles in this window = 2 side-to-side oscillations
+                    # one full sine cycle over the window = one side-to-side push
                     final_pos = centerline_pos + perturb_pos
                     print(f"t={t:.3f} | TRANSLATIONAL perturb: ({perturb_pos[0]/SCENE_SCALE*1000:.1f}, {perturb_pos[1]/SCENE_SCALE*1000:.1f}, {perturb_pos[2]/SCENE_SCALE*1000:.1f})mm")
 
                 # ROTATIONAL PERTURBATION — short window between first peak and first trough
-                elif 0.55 < t <= 0.60:   # short window — tune these values
-                    phase = (0.60 - t) / (0.60 - 0.55)  # 0 to 1 over this window
+                elif r_lo < t <= r_hi:
+                    phase = (r_hi - t) / (r_hi - r_lo)  # 0 to 1 over this window
                     tilt_angle = rot_perturb_amplitude * np.sin(2 * np.pi * 1.0 * phase)
                     perturb_rot = PyKDL.Rotation.RotX(tilt_angle)
                     final_rot = base_rot * perturb_rot

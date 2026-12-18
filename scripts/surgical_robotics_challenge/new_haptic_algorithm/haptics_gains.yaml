@@ -1,0 +1,14 @@
+# Gains and limits for the ring-and-wire haptic feedback (ring_wire_task.py).
+# Edit here, or tune live with:  python3 ring_wire_task.py --gui
+# Values from the most recent tuning (wire_traversal_haptics.py, Oct 2026).
+
+max_force: 3.0          # N      - force sent to each MTM is clipped to this (per axis)
+max_torque: 0.5         # N·m    - torque sent to each MTM is clipped to this (per axis)
+
+kp_pos: 100.0           # N/m         - spring pulling the ring centre onto the wire
+kd_pos: 5.0             # N/(m/s)     - damping on MTM motion toward/away from the wire
+linear_deadband: 0.0    # m (real)    - no position force while the ring is this close to the wire
+
+kp_rot: 0.05            # N·m/rad     - spring turning the ring's axis to follow the wire
+kd_rot: 0.0             # N·m/(rad/s) - damping on MTM rotation
+angular_deadband: 2.0   # deg         - no torque while the ring is within this angle of the wire
