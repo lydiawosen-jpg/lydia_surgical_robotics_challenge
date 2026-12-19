@@ -30,4 +30,5 @@ multibody configs:
   - "ADF/Phantoms/Pegboards/camera_frame.yaml" #16
    # Ring and wire environment
   - "ADF/Phantoms/ring_wire_env/default.yaml" #17
+  - "ADF/Phantoms/ring_wire_env_smooth/default.yaml" #18  # ring-wire task, smoother wire (load instead of #17, never with it)
   

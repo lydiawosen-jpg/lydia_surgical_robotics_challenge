@@ -27,8 +27,17 @@ from find_mesh_centerline import extract_bspline_from_obj, basis_values  # noqa:
 # Scene geometry (ADF meshes, positions) is scaled by this factor relative to real metres.
 SCENE_SCALE = 10.0
 
-# The wire mesh used to build the centerline (a link to the ADF mesh).
-DEFAULT_WIRE_MESH = os.path.join(HERE, 'mesh_to_curve_tools', 'mesh', 'wire_visual.OBJ')
+# Wire meshes used to build the centerline, one per AMBF environment.
+# The name is what you pass to --wire; it must match the environment loaded in AMBF.
+REPO_ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+WIRES = {
+    'original': os.path.join(REPO_ROOT, 'ADF', 'Phantoms', 'ring_wire_env',
+                             'high_res', 'wire_visual.OBJ'),         # launch #17
+    'smooth': os.path.join(REPO_ROOT, 'ADF', 'Phantoms', 'ring_wire_env_smooth',
+                           'high_res', 'wire_visual.OBJ'),           # launch #18
+}
+DEFAULT_WIRE = 'original'
+DEFAULT_WIRE_MESH = WIRES[DEFAULT_WIRE]
 DEFAULT_GAINS_FILE = os.path.join(HERE, 'haptics_gains.yaml')
 
 # Tilt of the MTM console relative to the camera view (radians). Used to turn
@@ -39,6 +48,15 @@ MTM_BASE_TILT_RAD = 0.865
 # ---------------------------------------------------------------------------
 # Wire centerline
 # ---------------------------------------------------------------------------
+
+def wire_mesh_path(wire):
+    """Mesh file for a --wire value: a name from WIRES, or a path to an .OBJ."""
+    if wire in WIRES:
+        return WIRES[wire]
+    if os.path.isfile(wire):
+        return wire
+    raise ValueError(f"Unknown wire '{wire}'. Use one of {sorted(WIRES)} or a path to an .OBJ file.")
+
 
 class WireCurve:
     """The wire centerline as a B-spline, parameterised by t from 0 to 1."""

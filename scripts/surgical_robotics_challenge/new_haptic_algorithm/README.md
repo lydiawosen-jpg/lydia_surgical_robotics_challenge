@@ -22,19 +22,26 @@ whose PSM is **holding the ring** (MTML ↔ PSM1, MTMR ↔ PSM2).
 | `cobi.py` | COBI Studio connection. Run it alone to test the link. |
 | `move_ring_along_wire.py` | Test tool: moves the ring along the wire by itself. |
 | `record.sh` | Records ring and wire poses to a ros2 bag. |
-| `mesh_to_curve_tools/` | Turns any wire mesh into a centerline curve and collision capsules. |
+| `mesh_to_curve_tools/` | Turns any wire mesh into a centerline curve and collision capsules. See *The two wires*. |
 | `json_method_example/` | The older Blender/JSON way of describing the wire, kept for reference. |
 
 ## Running the task
 
 1. Start the dVRK.
-2. Start the scene: `./run_env_ring_wire_LND_420006.sh` (repo root).
+2. Start the scene (repo root), with one of the two wires:
+   - original wire: `./run_env_ring_wire_LND_420006.sh`
+   - smoother wire: `./run_env_ring_wire_smooth_LND_420006.sh`
 3. Start the usual teleoperation script.
-4. Start the task script:
+4. Start the task script, telling it which wire is loaded:
 
 ```bash
-python3 ring_wire_task.py
+python3 ring_wire_task.py                 # original wire
+python3 ring_wire_task.py --wire smooth   # smoother wire
 ```
+
+The `--wire` setting must match the scene you started. The script builds the
+wire's centerline from that wire's mesh, so with the wrong setting the feedback
+pulls the ring toward the other wire's shape.
 
 If the task is restarted in AMBF, stop and restart `ring_wire_task.py` too. Event
 tracking begins when the ring passes the start trigger while being held.
@@ -50,6 +57,7 @@ tracking begins when the ring passes the start trigger while being held.
 | `--mtm-perturb` | While the clutch is held, MTML motion is added to the ring pose the feedback sees, so you can push the ring off the wire and feel the response. (Clutch normally pauses feedback; with this option it doesn't.) |
 | `--no-cobi` | Don't connect to COBI. Events are still printed. |
 | `--no-events` | Feedback only: no event tracking, no COBI. |
+| `--wire NAME` | Which wire is loaded in AMBF: `original` (default) or `smooth`. Also on `move_ring_along_wire.py`. |
 | `--gains FILE` | Use a different gains file. |
 | `--cobi-host IP`, `--cobi-port N` | COBI connection (defaults: `10.162.34.171`, `6400`). |
 
@@ -71,6 +79,10 @@ python3 move_ring_along_wire.py --perturb          # in a second terminal
 
 # Laptop, no dVRK
 python3 ring_wire_task.py --sim --no-events --no-grasp-check --debug
+
+# Any of the above with the smoother wire: add --wire smooth to both scripts
+python3 ring_wire_task.py --no-events --no-grasp-check --debug --wire smooth
+python3 move_ring_along_wire.py --perturb --wire smooth
 ```
 
 Use `--mtm-perturb` on **either** `ring_wire_task.py` or `move_ring_along_wire.py`,
@@ -97,8 +109,8 @@ To test the COBI link on its own: `python3 cobi.py` (sends markers 1, 2, 3).
 
 All of this lives in `wire_haptics_core.py` and runs at 200 Hz:
 
-1. **Wire shape.** At startup the wire mesh (`ADF/Phantoms/ring_wire_env/high_res/wire_visual.OBJ`)
-   is turned into a smooth B-spline centerline, parameterised by `t` from 0 to 1.
+1. **Wire shape.** At startup the chosen wire's mesh (`high_res/wire_visual.OBJ` in its
+   environment folder) is turned into a smooth B-spline centerline, parameterised by `t` from 0 to 1.
 2. **Closest point.** The ring's centre is expressed in the wire's frame and the
    closest centerline point is found (coarse search, then refine).
 3. **Translational force.** Spring `kp_pos` × (distance − `linear_deadband`) toward the
@@ -116,16 +128,74 @@ stops sending commands for 0.5 s.
 The scene is scaled ×10 relative to real metres (`SCENE_SCALE`). Gains in
 `haptics_gains.yaml` are in real units, and the code converts them.
 
-## Using a different wire
+## The two wires
 
-1. Model the new wire as a tube mesh and export it to
-   `ADF/Phantoms/ring_wire_env/high_res/wire_visual.OBJ`.
-2. Regenerate the wire's collision capsules in the ADF:
-   `python3 mesh_to_curve_tools/mesh_to_capsule_collision.py`
-3. Check the centerline: `python3 mesh_to_curve_tools/find_mesh_centerline.py --visualize`
-   (3D view of the mesh and fitted curve), or query a point with `mesh_to_curve_tools/query_curve.py x y z`.
+| `--wire` | AMBF environment | launch.yaml | Run script |
+|---|---|---|---|
+| `original` | `ADF/Phantoms/ring_wire_env/` | #17 | `run_env_ring_wire_LND_420006.sh` |
+| `smooth` | `ADF/Phantoms/ring_wire_env_smooth/` | #18 | `run_env_ring_wire_smooth_LND_420006.sh` |
 
-The task script and the mover read the same mesh, so nothing else needs to change.
+Each environment has its own folder with its own `high_res/` and `low_res/` meshes,
+so changing one never overwrites the other. Both use the same body names
+(`wire_visual`, `ring_visual`, `start_trigger`, `checkpoint1`…), so the ROS topics
+are the same and every script works with either one. **Load only one at a time**:
+never load #17 and #18 together.
+
+`ring_wire_env_smooth/` started as an exact copy of the original environment. Until
+the smooth wire mesh is put in, it's the same scene.
+
+### Making or changing the smooth wire
+
+The centerline tool traces the wire ring by ring, so the wire mesh must be:
+
+- **a tube made only of quads** (four-sided faces, with no triangles or n-gons)
+- **open at both ends** (no end caps)
+- **one continuous tube**, not joined to the base or anything else
+
+In Blender:
+
+1. Make a copy of `blender/working_ringwire_task.blend` (e.g.
+   `working_ringwire_task_smooth.blend`) and open it. Delete the old wire, but keep
+   the new wire's origin where the old one was, so the `wire_visual` location in the ADF
+   still applies.
+2. **Add → Curve → Bezier** (or Path) and shape the new wire.
+3. In **Object Data properties → Geometry → Bevel**, choose **Round** and set
+   **Depth** to the wire radius. Leave **Fill Caps** off.
+4. **Direction:** the curve should *start* at the end-trigger end of the task.
+   The mesh tool puts t = 0 at the curve's start, and the ring travels from high t
+   to low t. Use **Segments → Switch Direction** if needed.
+5. **Object → Convert → Mesh** and name the object `wire_visual`.
+6. Export with **File → Export → Wavefront (.obj)**: **Selected Only** on,
+   **Triangulate** off, same axis settings as the original wire. Save it as
+   `ADF/Phantoms/ring_wire_env_smooth/high_res/wire_visual.OBJ`, and copy it to
+   `low_res/wire_visual.OBJ`.
+7. If you move the start trigger, checkpoints, end trigger, base or the ring's
+   starting position to fit the new wire, save them into
+   `ring_wire_env_smooth/`, **not** `ring_wire_env/`.
+
+Then, from this folder:
+
+```bash
+# 1. Check the centerline (3D view of mesh + fitted curve; errors say what's wrong with the mesh)
+python3 mesh_to_curve_tools/find_mesh_centerline.py ../../../ADF/Phantoms/ring_wire_env_smooth/high_res/wire_visual.OBJ --visualize
+
+# 2. Write the new wire's collision capsules into the smooth environment's ADF
+#    (add --radius R if the new wire is thicker or thinner)
+python3 mesh_to_curve_tools/mesh_to_capsule_collision.py \
+    ../../../ADF/Phantoms/ring_wire_env_smooth/high_res/wire_visual.OBJ \
+    --adf ../../../ADF/Phantoms/ring_wire_env_smooth/default.yaml
+```
+
+Finally, test it with the ring mover, as under *Common combinations* (with `--wire smooth`).
+The mover's perturbation windows (`trans_perturb_t`, `rot_perturb_t` in
+`move_ring_along_wire.py`) were tuned for the original wire's straight sections.
+Watch the t values it prints and adjust them for the new wire.
+
+### Adding a third wire
+
+Copy an environment folder, add a line to `launch.yaml` and a run script with the new
+index, then add the wire's name and mesh path to `WIRES` at the top of
+`wire_haptics_core.py`. After that, `--wire <name>` works in both scripts.
 
 ## Notes from testing (Lydia)
 

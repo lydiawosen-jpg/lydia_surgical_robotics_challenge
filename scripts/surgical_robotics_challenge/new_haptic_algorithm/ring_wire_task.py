@@ -12,7 +12,8 @@ Every loop (200 Hz) this script:
   4. tracks task events (start, checkpoints, wire touches, drops, end) and sends
      each one to COBI Studio as a marker for the fNIRS recording
 
-Run order: start the dVRK -> ./run_env_ring_wire_LND_420006.sh -> teleoperation
+Run order: start the dVRK -> ./run_env_ring_wire_LND_420006.sh (or
+./run_env_ring_wire_smooth_LND_420006.sh plus --wire smooth) -> teleoperation
 script -> this script. If the task is restarted in AMBF, restart this script too
 (the event tracking starts over when the ring passes the start trigger).
 
@@ -27,6 +28,8 @@ Options (combine as needed; see README.md for common combinations):
                     pose, so you can push the ring off the wire and feel the response
   --no-cobi         don't connect to COBI (events are still printed)
   --no-events       feedback only: no event tracking and no COBI
+  --wire NAME       which wire is loaded in AMBF: original (launch #17, default)
+                    or smooth (launch #18). Must match the environment you started.
   --gains FILE      gains file to use (default: haptics_gains.yaml)
 """
 
@@ -79,9 +82,9 @@ class RingWireTask(Node):
         self.opt = options
         self.gains = core.load_gains(options.gains)
 
-        self.wire = core.WireCurve()
+        self.wire = core.WireCurve(core.wire_mesh_path(options.wire))
         self.get_logger().info(
-            f"Loaded wire centerline ({len(self.wire.control_points)} control points)")
+            f"Loaded '{options.wire}' wire centerline ({len(self.wire.control_points)} control points)")
 
         # Latest values from ROS (filled in by the callbacks)
         self.T_wire_world = None
@@ -402,6 +405,9 @@ def parse_options():
                    help='While the clutch is held, MTML motion is added to the ring pose')
     p.add_argument('--no-cobi', action='store_true', help="Don't connect to COBI Studio")
     p.add_argument('--no-events', action='store_true', help='Feedback only (no events, no COBI)')
+    p.add_argument('--wire', default=core.DEFAULT_WIRE,
+                   help=f"Which wire is loaded in AMBF: {' or '.join(core.WIRES)} "
+                        f"(default: {core.DEFAULT_WIRE}), or a path to a wire .OBJ")
     p.add_argument('--gains', default=core.DEFAULT_GAINS_FILE, help='Gains YAML file')
     p.add_argument('--cobi-host', default=DEFAULT_HOST)
     p.add_argument('--cobi-port', type=int, default=DEFAULT_PORT)

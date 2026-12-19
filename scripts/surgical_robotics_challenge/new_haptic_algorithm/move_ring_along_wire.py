@@ -11,6 +11,8 @@ Options:
   --perturb         add a short sideways push and a short tilt partway along the wire
   --mtm-perturb     while the clutch is held, MTML motion moves the ring
   --pedal-traverse  move the ring with the camera +/- pedals instead of automatically
+  --wire NAME       which wire is loaded in AMBF: original (default) or smooth.
+                    The perturbation windows below were tuned on the original wire.
 """
 import rclpy
 from rclpy.node import Node
@@ -28,14 +30,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(HERE)
 sys.path.append(os.path.join(HERE, '..', '..'))
 from surgical_robotics_challenge.utils.utilities import frame_to_pose, pose_to_frame
-from wire_haptics_core import WireCurve, SCENE_SCALE, MTM_BASE_TILT_RAD
+from wire_haptics_core import WireCurve, SCENE_SCALE, MTM_BASE_TILT_RAD, WIRES, DEFAULT_WIRE, wire_mesh_path
 
 
 class RingMoverNode(Node):
     MTM_TRANSLATION_SCALE = 0.2 * SCENE_SCALE
 
     def __init__(self, enable_perturbations=False,
-                 enable_mtm_perturbations=False, pedal_traversal=False):
+                 enable_mtm_perturbations=False, pedal_traversal=False,
+                 wire=DEFAULT_WIRE):
         super().__init__('ring_mover')
 
         self.enable_perturbations = enable_perturbations
@@ -52,8 +55,8 @@ class RingMoverNode(Node):
         self.camera_pose = None
 
         # Wire centerline from the wire mesh (shared with ring_wire_task.py)
-        self.wire = WireCurve()
-        self.get_logger().info(f"Loaded centerline with {len(self.wire.control_points)} control points")
+        self.wire = WireCurve(wire_mesh_path(wire))
+        self.get_logger().info(f"Loaded '{wire}' wire centerline with {len(self.wire.control_points)} control points")
 
         # Publisher to command ring pose
         self.ring_cmd_pub = self.create_publisher(
@@ -312,13 +315,17 @@ def main(args=None):
                         help='Enable clutch-controlled MTML pose perturbations')
     parser.add_argument('--pedal-traverse', action='store_true',
                         help='Use cam+ and cam- pedals instead of automatic traversal')
+    parser.add_argument('--wire', default=DEFAULT_WIRE,
+                        help=f"Which wire is loaded in AMBF: {' or '.join(WIRES)} "
+                             f"(default: {DEFAULT_WIRE}), or a path to a wire .OBJ")
     parsed_args, remaining = parser.parse_known_args()
 
     rclpy.init(args=remaining)
     node = RingMoverNode(
         enable_perturbations=parsed_args.perturb,
         enable_mtm_perturbations=parsed_args.mtm_perturb,
-        pedal_traversal=parsed_args.pedal_traverse)
+        pedal_traversal=parsed_args.pedal_traverse,
+        wire=parsed_args.wire)
     node.reset_bodies()  # reset before starting the test
     node.run_test()
     node.destroy_node()

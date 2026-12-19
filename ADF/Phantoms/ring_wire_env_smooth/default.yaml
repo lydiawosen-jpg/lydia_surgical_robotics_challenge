@@ -1,0 +1,1560 @@
+# Ring-and-wire environment with a smoother wire (launch.yaml entry #18).
+# Started as a copy of ../ring_wire_env/. Replace high_res/wire_visual.OBJ (and
+# low_res/wire_visual.OBJ) with the smooth wire, then regenerate the wire's
+# collision capsules - see scripts/surgical_robotics_challenge/new_haptic_algorithm/README.md.
+# Keep the body and sensor names the same as the original environment so the
+# ROS topics, and therefore all the scripts, stay the same.
+
+bodies:
+- BODY base
+- BODY CameraFrame
+- BODY ring_visual
+- BODY wire_visual
+ghost objects:
+- BODY start_trigger
+- BODY checkpoint1
+- BODY checkpoint2
+- BODY checkpoint3
+- BODY checkpoint4
+- BODY checkpoint5
+- BODY end_trigger
+
+soft bodies: []
+joints: []
+cameras:
+- camera
+lights: []
+sensors:
+- SENSOR ring_contact_sensor
+- SENSOR wire_contact_sensor
+actuators: []
+high resolution path: high_res/
+low resolution path: low_res/
+ignore inter-collision: false
+namespace: /ambf/env/phantom/
+
+# Set the visibility of the ghost objects. If true, the ghost objects will be visible in the simulation. If false, they will be invisible.
+visible: &ghosts_visible false
+collision groups: &base_collision_groups [11, 12]
+collision groups: &collision_groups [12]
+wire capsule radius: &wire_capsule_radius 0.0064
+
+BODY base:
+  name: base
+  mesh: base.OBJ
+  collision mesh type: CONVEX_HULL
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.02
+  scale: 1.0
+  location:
+    position:
+      x: 0.2682
+      y: 1.8988
+      z: 7.25
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.5
+  restitution: 0.1
+  damping:
+    angular: 0.1
+    linear: 0.04
+  visible: true
+  collision groups: *base_collision_groups
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+camera:
+  name: camera
+  location:
+    x: 0.2921
+    y: 3.4556
+    z: 7.7166
+  look at:
+    x: 0.65
+    y: -6.3501
+    z: 5.788
+  up:
+    x: 0.00703
+    y: -0.19273
+    z: 0.98123
+  clipping plane:
+    far: 100.0
+    near: 0.1
+  field view angle: 0.6911112070083618
+  monitor: 0
+  window resolution:
+    height: 480
+    width: 640
+  publish image: false
+  publish image interval: 1
+  publish image resolution:
+    height: 480
+    width: 640
+  publish depth: false
+  publish depth interval: 1
+  publish depth resolution:
+    height: 480
+    width: 640
+BODY CameraFrame:
+  name: CameraFrame
+  mesh: ''
+  collision mesh: ''
+  collision mesh type: ''
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.01
+  scale: 1.0
+  location:
+    position:
+      x: 0.3065
+      y: 2.6016
+      z: 8.2528
+    orientation:
+      r: 0.70595
+      p: -0.0
+      y: 3.14159
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  color: random
+  collision groups: *collision_groups
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+BODY checkpoint1:
+  name: checkpoint1
+  mesh: checkpoint1.OBJ
+  collision mesh type: CONVEX_HULL
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.02
+  scale: 1.0
+  location:
+    position:
+      x: 0.8784
+      y: 1.8576
+      z: 8.0628
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.5
+  restitution: 0.1
+  damping:
+    angular: 0.1
+    linear: 0.04
+  visible: *ghosts_visible
+  collision groups: *collision_groups
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+BODY checkpoint2:
+  name: checkpoint2
+  mesh: checkpoint2.OBJ
+  collision mesh type: CONVEX_HULL
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.02
+  scale: 1.0
+  location:
+    position:
+      x: 0.6148
+      y: 2.0352
+      z: 7.5708
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.5
+  restitution: 0.1
+  damping:
+    angular: 0.1
+    linear: 0.04
+  visible: *ghosts_visible
+  collision groups: *collision_groups
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+BODY checkpoint3:
+  name: checkpoint3
+  mesh: checkpoint3.OBJ
+  collision mesh type: CONVEX_HULL
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.02
+  scale: 1.0
+  location:
+    position:
+      x: 0.375
+      y: 1.8544
+      z: 8.0520
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.5
+  restitution: 0.1
+  damping:
+    angular: 0.1
+    linear: 0.04
+  visible: *ghosts_visible
+  collision groups: *collision_groups
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+BODY checkpoint4:
+  name: checkpoint4
+  mesh: checkpoint4.OBJ
+  collision mesh type: CONVEX_HULL
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.02
+  scale: 1.0
+  location:
+    position:
+      x: 0.1088
+      y: 1.6832
+      z: 7.5734
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.5
+  restitution: 0.1
+  damping:
+    angular: 0.1
+    linear: 0.04
+  visible: *ghosts_visible
+  collision groups: *collision_groups
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+BODY checkpoint5:
+  name: checkpoint5
+  mesh: checkpoint5.OBJ
+  collision mesh type: CONVEX_HULL
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.02
+  scale: 1.0
+  location:
+    position:
+      x: -0.184
+      y: 1.8576
+      z: 8.0506
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.5
+  restitution: 0.1
+  damping:
+    angular: 0.1
+    linear: 0.04
+  visible: *ghosts_visible
+  collision groups: *collision_groups
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+BODY end_trigger:
+  name: end_trigger
+  mesh: end_trigger.OBJ
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.02
+  scale: 1.0
+  location:
+    position:
+      x: -0.3176
+      y: 1.8492
+      z: 7.5322
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.5
+  restitution: 0.1
+  damping:
+    angular: 0.1
+    linear: 0.04
+  visible: true
+  collision groups: *collision_groups
+  collision shape: BOX
+  collision geometry:
+    x: 0.24
+    y: 0.24
+    z: 0.026
+  collision offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0.0
+      p: 0.0
+      y: 0.0
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+BODY ring_visual:
+  name: ring_visual
+  mesh: ring_visual.OBJ
+  collision mesh: ring_collision.OBJ
+  collision mesh type: CONVEX_HULL
+  mass: 0.1
+  # inertia:
+  #   ix: 0.000001
+  #   iy: 0.000001
+  #   iz: 0.00004
+  collision margin: 0.001
+  scale: 1.0
+  location:
+    position:
+      x: 1.0394
+      y: 1.8588
+      z: 7.4044
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.05
+  restitution: 0.01
+  damping:
+    angular: 0.001
+    linear: 0.004
+  visible: true
+  collision groups: []
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+SENSOR ring_contact_sensor:
+  name: ring_contact_sensor
+  type: Contact
+  parent: ''
+  location:
+    orientation:
+      p: -0.0
+      r: 0.0
+      y: 0.0
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+  visible: true
+  visible size: 0.1
+  distance threshold: 0.02
+  process contact details: false
+BODY start_trigger:
+  name: start_trigger
+  mesh: start_trigger.OBJ
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.02
+  scale: 1.0
+  location:
+    position:
+      x: 1.0396
+      y: 1.8568
+      z: 7.5322
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.5
+  restitution: 0.1
+  damping:
+    angular: 0.1
+    linear: 0.04
+  visible: *ghosts_visible
+  collision groups: *collision_groups
+  collision shape: BOX
+  collision geometry:
+    x: 0.24
+    y: 0.24
+    z: 0.026
+  collision offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0.0
+      p: 0.0
+      y: 0.0
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+BODY wire_visual:
+  name: wire_visual
+  mesh: wire_visual.OBJ
+  mass: 0.0
+  inertia:
+    ix: 0.0
+    iy: 0.0
+    iz: 0.0
+  collision margin: 0.001
+  scale: 1.0
+  location:
+    position:
+      x: 1.0402
+      y: 1.8610
+      z: 7.3730
+    orientation:
+      r: 0.0
+      p: -0.0
+      y: 0.0
+  inertial offset:
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    orientation:
+      r: 0
+      p: 0
+      y: 0
+  passive: false
+  publish children names: false
+  publish joint names: false
+  publish joint positions: false
+  friction:
+    rolling: 0.0
+    static: 0.01
+  restitution: 0.01
+  damping:
+    angular: 0.05
+    linear: 0.04
+  visible: true
+  collision groups: *collision_groups
+  compound collision shape:
+  - name: capsule_0
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.298808
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.353916
+        y: -0.002290
+        z: 0.106748
+      orientation:
+        r: 0.002618
+        p: -0.011344
+        y: -0.000015
+  - name: capsule_1
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.164709
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.352524
+        y: -0.001715
+        z: 0.328431
+      orientation:
+        r: -0.012330
+        p: 0.039183
+        y: -0.000242
+  - name: capsule_2
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.082205
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.345733
+        y: -0.000291
+        z: 0.441623
+      orientation:
+        r: -0.013118
+        p: 0.104377
+        y: -0.000685
+  - name: capsule_3
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.082191
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.335614
+        y: 0.000573
+        z: 0.513055
+      orientation:
+        r: -0.011064
+        p: 0.177035
+        y: -0.000982
+  - name: capsule_4
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.071821
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.319904
+        y: 0.001112
+        z: 0.578045
+      orientation:
+        r: -0.004949
+        p: 0.307418
+        y: -0.000767
+  - name: capsule_5
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.300954
+        y: 0.001153
+        z: 0.625768
+      orientation:
+        r: 0.005781
+        p: 0.483829
+        y: 0.001427
+  - name: capsule_6
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051100
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.276840
+        y: 0.000563
+        z: 0.658568
+      orientation:
+        r: 0.033269
+        p: 0.784420
+        y: 0.013762
+  - name: capsule_7
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.050873
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.242701
+        y: -0.000973
+        z: 0.678719
+      orientation:
+        r: 0.185240
+        p: 1.287511
+        y: 0.139178
+  - name: capsule_8
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061438
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.198094
+        y: -0.005248
+        z: 0.679156
+      orientation:
+        r: 2.584902
+        p: 1.331374
+        y: 2.443567
+  - name: capsule_9
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.156834
+        y: -0.013386
+        z: 0.662289
+      orientation:
+        r: 2.743499
+        p: 0.908914
+        y: 2.358473
+  - name: capsule_10
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061364
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.126569
+        y: -0.025937
+        z: 0.630463
+      orientation:
+        r: 2.779186
+        p: 0.576080
+        y: 2.033946
+  - name: capsule_11
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.071818
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.102685
+        y: -0.043470
+        z: 0.582766
+      orientation:
+        r: 2.796770
+        p: 0.325843
+        y: 1.513141
+  - name: capsule_12
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.247175
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.072533
+        y: -0.091665
+        z: 0.444817
+      orientation:
+        r: 2.807663
+        p: 0.171666
+        y: 0.944098
+  - name: capsule_13
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061544
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.045020
+        y: -0.138149
+        z: 0.311092
+      orientation:
+        r: 2.804166
+        p: 0.285394
+        y: 1.401405
+  - name: capsule_14
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061405
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -1.026123
+        y: -0.154113
+        z: 0.266202
+      orientation:
+        r: 2.795335
+        p: 0.470061
+        y: 1.880020
+  - name: capsule_15
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.060995
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.995432
+        y: -0.168063
+        z: 0.228862
+      orientation:
+        r: 2.768766
+        p: 0.843655
+        y: 2.345877
+  - name: capsule_16
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.956324
+        y: -0.176570
+        z: 0.208857
+      orientation:
+        r: 2.636588
+        p: 1.334854
+        y: 2.508805
+  - name: capsule_17
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061275
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.910954
+        y: -0.178408
+        z: 0.208684
+      orientation:
+        r: -0.121739
+        p: 1.411050
+        y: -0.103730
+  - name: capsule_18
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.060974
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.866058
+        y: -0.172625
+        z: 0.228161
+      orientation:
+        r: -0.330183
+        p: 0.876400
+        y: -0.155823
+  - name: capsule_19
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.836294
+        y: -0.161070
+        z: 0.260404
+      orientation:
+        r: -0.356782
+        p: 0.515989
+        y: -0.095086
+  - name: capsule_20
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061561
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.818866
+        y: -0.145893
+        z: 0.300299
+      orientation:
+        r: -0.368415
+        p: 0.285015
+        y: -0.053454
+  - name: capsule_21
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.071866
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.806515
+        y: -0.125852
+        z: 0.351786
+      orientation:
+        r: -0.373441
+        p: 0.165688
+        y: -0.031371
+  - name: capsule_22
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.195636
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.790700
+        y: -0.080926
+        z: 0.465973
+      orientation:
+        r: -0.375312
+        p: 0.115676
+        y: -0.021989
+  - name: capsule_23
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.071782
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.771915
+        y: -0.036404
+        z: 0.579575
+      orientation:
+        r: -0.367924
+        p: 0.264392
+        y: -0.049473
+  - name: capsule_24
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.754274
+        y: -0.019306
+        z: 0.624527
+      orientation:
+        r: -0.356219
+        p: 0.482285
+        y: -0.088485
+  - name: capsule_25
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051089
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.729295
+        y: -0.008547
+        z: 0.654518
+      orientation:
+        r: -0.328612
+        p: 0.848194
+        y: -0.149438
+  - name: capsule_26
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061053
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.689022
+        y: -0.003017
+        z: 0.673051
+      orientation:
+        r: -0.199102
+        p: 1.342087
+        y: -0.158271
+  - name: capsule_27
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.643962
+        y: -0.001238
+        z: 0.674572
+      orientation:
+        r: -2.990059
+        p: 1.365777
+        y: -2.955489
+  - name: capsule_28
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.019993
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.619367
+        y: 0.000069
+        z: 0.668142
+      orientation:
+        r: -2.854179
+        p: 1.075431
+        y: -2.665478
+  - name: capsule_29
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.050917
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.600089
+        y: 0.005203
+        z: 0.652555
+      orientation:
+        r: -2.818230
+        p: 0.814634
+        y: -2.418720
+  - name: capsule_30
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.575970
+        y: 0.015968
+        z: 0.621908
+      orientation:
+        r: -2.792815
+        p: 0.464153
+        y: -1.860412
+  - name: capsule_31
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.071832
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.559784
+        y: 0.032911
+        z: 0.576387
+      orientation:
+        r: -2.780667
+        p: 0.226745
+        y: -1.115864
+  - name: capsule_32
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.247179
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.541371
+        y: 0.085922
+        z: 0.438037
+      orientation:
+        r: -2.774403
+        p: 0.096812
+        y: -0.510403
+  - name: capsule_33
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.071780
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.522275
+        y: 0.138850
+        z: 0.299862
+      orientation:
+        r: -2.781234
+        p: 0.249696
+        y: -1.206582
+  - name: capsule_34
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.505096
+        y: 0.155650
+        z: 0.254662
+      orientation:
+        r: -2.793121
+        p: 0.481030
+        y: -1.896604
+  - name: capsule_35
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051041
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.480091
+        y: 0.166152
+        z: 0.224666
+      orientation:
+        r: -2.820617
+        p: 0.853137
+        y: -2.457232
+  - name: capsule_36
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061063
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.439811
+        y: 0.171521
+        z: 0.205986
+      orientation:
+        r: -2.954653
+        p: 1.334435
+        y: -2.904700
+  - name: capsule_37
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051163
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.395005
+        y: 0.170267
+        z: 0.204429
+      orientation:
+        r: 0.501187
+        p: 1.329248
+        y: 0.395880
+  - name: capsule_38
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.019986
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.370683
+        y: 0.166946
+        z: 0.211027
+      orientation:
+        r: 0.396781
+        p: 1.052897
+        y: 0.232611
+  - name: capsule_39
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.050965
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.352067
+        y: 0.160801
+        z: 0.227045
+      orientation:
+        r: 0.361185
+        p: 0.771284
+        y: 0.147975
+  - name: capsule_40
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.329058
+        y: 0.149404
+        z: 0.258415
+      orientation:
+        r: 0.338518
+        p: 0.437033
+        y: 0.075862
+  - name: capsule_41
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.071831
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.313525
+        y: 0.133493
+        z: 0.304601
+      orientation:
+        r: 0.327559
+        p: 0.221788
+        y: 0.036799
+  - name: capsule_42
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.247177
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.294360
+        y: 0.086351
+        z: 0.444997
+      orientation:
+        r: 0.323031
+        p: 0.104451
+        y: 0.017034
+  - name: capsule_43
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.071840
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.274363
+        y: 0.039156
+        z: 0.585170
+      orientation:
+        r: 0.331608
+        p: 0.249437
+        y: 0.041952
+  - name: capsule_44
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061421
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.254373
+        y: 0.021733
+        z: 0.634702
+      orientation:
+        r: 0.347048
+        p: 0.501380
+        y: 0.089714
+  - name: capsule_45
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.226148
+        y: 0.009160
+        z: 0.668143
+      orientation:
+        r: 0.381113
+        p: 0.877471
+        y: 0.180537
+  - name: capsule_46
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.061375
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.185318
+        y: 0.001168
+        z: 0.685597
+      orientation:
+        r: 0.534607
+        p: 1.332633
+        y: 0.424178
+  - name: capsule_47
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.140136
+        y: -0.002900
+        z: 0.686831
+      orientation:
+        r: 2.899997
+        p: 1.370754
+        y: 2.846804
+  - name: capsule_48
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051119
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.102766
+        y: -0.004532
+        z: 0.671533
+      orientation:
+        r: 3.084164
+        p: 0.986745
+        y: 3.034866
+  - name: capsule_49
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.020217
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.082313
+        y: -0.005271
+        z: 0.656317
+      orientation:
+        r: 3.118835
+        p: 0.702584
+        y: 3.079515
+  - name: capsule_50
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051174
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.067193
+        y: -0.005617
+        z: 0.635565
+      orientation:
+        r: 3.126323
+        p: 0.611523
+        y: 3.093226
+  - name: capsule_51
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.051262
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.047333
+        y: -0.005902
+        z: 0.599711
+      orientation:
+        r: 3.140156
+        p: 0.400341
+        y: 3.134511
+  - name: capsule_52
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.082106
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.029941
+        y: -0.005737
+        z: 0.545894
+      orientation:
+        r: -3.136074
+        p: 0.262392
+        y: -3.099777
+  - name: capsule_53
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.082193
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.015365
+        y: -0.005177
+        z: 0.475361
+      orientation:
+        r: -3.131280
+        p: 0.145243
+        y: -3.000077
+  - name: capsule_54
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.154381
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.005599
+        y: -0.003932
+        z: 0.367604
+      orientation:
+        r: -3.129429
+        p: 0.062946
+        y: -2.759931
+  - name: capsule_55
+    shape: CAPSULE
+    geometry:
+      axis: Z
+      height: 0.340078
+      radius: *wire_capsule_radius
+    offset:
+      position:
+        x: -0.001052
+        y: -0.001805
+        z: 0.130528
+      orientation:
+        r: -3.134011
+        p: 0.000040
+        y: -0.010503
+  use material: false
+  color components:
+    ambient:
+      level: 1.0
+    diffuse:
+      b: 0.8
+      g: 0.8
+      r: 0.8
+    specular:
+      b: 0.4
+      g: 0.4
+      r: 0.4
+    transparency: 1.0
+SENSOR wire_contact_sensor:
+  name: wire_contact_sensor
+  type: Contact
+  parent: ''
+  location:
+    orientation:
+      p: -0.0
+      r: 0.0
+      y: 0.0
+    position:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+  visible: true
+  visible size: 0.1
+  distance threshold: 0.0
+  process contact details: false

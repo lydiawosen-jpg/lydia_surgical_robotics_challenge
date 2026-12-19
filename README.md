@@ -85,7 +85,8 @@ To manually control which objects are spawned in the scene, review the `.sh` scr
 The ring-and-wire task with translational and rotational haptic feedback lives in
 [`scripts/surgical_robotics_challenge/new_haptic_algorithm/`](scripts/surgical_robotics_challenge/new_haptic_algorithm/README.md).
 See the README there for how to run the task, test the feedback with the ring
-mover, tune gains, and use a different wire.
+mover, tune gains, and switch between the original wire (`run_env_ring_wire_LND_420006.sh`)
+and the smoother wire (`run_env_ring_wire_smooth_LND_420006.sh`).
 
 ## Citation
 If you find this work useful, please cite it as:
